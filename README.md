@@ -11,6 +11,7 @@ This is an early skeleton: the definitions exist, the tooling does not.
 
 - `schema.ncl`: Nickel contracts for a system, its IDs and its work packages
 - `example.ncl`: a made-up system to copy
+- `flake.nix`: runs the definitions with Nix; the Nickel files stay the source
 
 ## Make your own system
 
@@ -47,3 +48,12 @@ enforces this yet.
 References point one way: a private system may name public IDs, and a public
 one never names private ones. Whatever a public project depends on must be
 public too.
+
+## With Nix
+
+- `nix develop`: a shell with `nickel`
+- `nix flake check`: checks the example against the contracts
+- `nix build`: writes the example as JSON
+
+From your own flake, `x00.lib.export pkgs ./. "system.ncl"` does the same for your
+system.
