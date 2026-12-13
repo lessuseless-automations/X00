@@ -2,12 +2,9 @@
 
 # X00
 
-X00 is a public, abstracted starting point for running your work as a
-[Johnny.Decimal](https://johnnydecimal.com) system that agents maintain.
-You make your own system from it (`D01`, or any code you like) and change
-what you need.
-
-This is an early skeleton: the definitions exist, little tooling does.
+X00 provides two starting points for [Johnny.Decimal](https://johnnydecimal.com).
+Both use Nickel declarations and Nix. Neither requires an agent, tracker or
+memory service. Each build exports JSON and leaves your folders untouched.
 
 ## Files
 
@@ -19,17 +16,34 @@ This is an early skeleton: the definitions exist, little tooling does.
 - `ci.ncl`: the source of the CI workflow
 - `systems.ncl`: the platforms the flake and CI cover
 - `flake.nix`: runs all of the above with Nix
-- `template/`: what a new system starts with
+- `templates/system/`: the default standalone template
+- `templates/meta-system/`: a primary system and a second system composed with it
 - `REFERENCE.md`: every field, generated from `schema.ncl`
 
-## Make your own system
+## Choose a template
 
-In an empty folder:
+In an empty folder, run one command.
 
-1. `nix flake init -t github:lessuseless-automations/X00`
-2. In `system.ncl`, choose a system code (a letter and two digits) and replace
-   the areas, categories, IDs and work packages with yours.
-3. `git init && git add .`, then `nix flake check`
+| Starting point | Command |
+| --- | --- |
+| Single system (default) | `nix flake init -t github:lessuseless-automations/X00#system` |
+| Multiple systems | `nix flake init -t github:lessuseless-automations/X00#meta-system` |
+
+Omitting the fragment also selects the single system. Both templates start
+with a fictional D01 declaration in `system.ncl`. Replace the code, title,
+areas and work packages. Each system has a code even when you use local
+addresses such as `11.11`.
+
+The meta-system template adds `research.ncl` and `meta-system.ncl`.
+The latter imports the primary declaration as `meta` and the others as
+`systems`. Add a member by copying `research.ncl`, choosing a distinct code
+and adding its import to the array. The shared `MetaSystem` contract checks
+all declarations and rejects repeated codes. Local IDs may repeat across
+systems. For example, `D01.11.11` and `R01.11.11` identify different projects.
+
+Run `git init && git add .`, then `nix flake check` and `nix build`.
+Read the JSON with `cat result`. Track the generated `flake.lock` to keep
+the same schema revision across machines.
 
 Your system imports `x00/lib.ncl` and its schema from this flake, so
 `nix flake update x00` brings in changes to the schema.
@@ -57,8 +71,8 @@ a work package is a piece of work that uses one or more of them.
 
 ## Who can write
 
-Only agents edit a system. Exceptions are declared as `grants`. Nothing
-enforces this yet.
+For agent-managed systems, `grants` describe exceptions to agent-only editing.
+The templates do not enforce permissions.
 
 ## Public and private
 
@@ -69,13 +83,13 @@ public too.
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
-- `nix flake check`: checks X00, the example and the template, and that generated
-  files are current
+- `nix flake check`: checks both templates, X00, the example, invalid
+  compositions and generated files
 - `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: exports X00 as JSON
 - `nix build .#example`: exports the fictional system as JSON
 
-`README.md`, `REFERENCE.md`, `systems.json`, `template/system.ncl` and
+`README.md`, `REFERENCE.md`, `systems.json`, both `templates/*/system.ncl` files and
 `.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.
 
 From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports

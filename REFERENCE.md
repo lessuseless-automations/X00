@@ -59,6 +59,10 @@ The AC.ID they may write to
 
 Who may write
 
+# `MetaSystem`
+
+A primary declaration in meta and an array of declarations in systems. All system codes must be distinct.
+
 # `Runtime`
 
 One place a work package runs

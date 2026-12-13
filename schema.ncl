@@ -50,17 +50,31 @@ let UniqueNumbers =
   )
 in
 
+let DeclarationSpec = {
+  sys | doc "The system code: a letter and two digits" | SystemCode,
+  title | doc "The system's name" | String,
+  areas | doc "Optional hierarchy for systems built with lib.system" | AreaMap | optional,
+  ids | doc "ID to title" | { _ : String },
+  work_packages | doc "A list of work packages" | Array WorkPackageSpec | UniqueNumbers | default = [],
+  grants | doc "A list of grants" | Array GrantSpec | default = [],
+} in
+let UniqueCodes = std.contract.from_predicate (fun group =>
+  let codes = [group.meta.sys] @ std.array.map (fun s => s.sys) group.systems in
+  std.array.all (fun code =>
+    std.array.length (std.array.filter (fun c => c == code) codes) == 1
+  ) codes
+) in
+
 {
   Areas | doc "Area ranges containing numbered categories and their ID titles" = AreaMap,
   Runtime | doc "One place a work package runs" = RuntimeSpec,
   WorkPackage | doc "A piece of work linked to an ID" = WorkPackageSpec,
   Grant | doc "A declared exception to the agent-only write rule" = GrantSpec,
-  Declaration | doc "A whole system" = {
-    sys | doc "The system code: a letter and two digits" | SystemCode,
-    title | doc "The system's name" | String,
-    areas | doc "Optional hierarchy for systems built with lib.system" | AreaMap | optional,
-    ids | doc "ID to title" | { _ : String },
-    work_packages | doc "A list of work packages" | Array WorkPackageSpec | UniqueNumbers | default = [],
-    grants | doc "A list of grants" | Array GrantSpec | default = [],
-  },
+  Declaration | doc "A whole system" = DeclarationSpec,
+  MetaSystem
+    | doc "A primary declaration in meta and an array of declarations in systems. All system codes must be distinct."
+    = std.contract.Sequence [
+      { meta | DeclarationSpec, systems | Array DeclarationSpec },
+      UniqueCodes,
+    ],
 }
