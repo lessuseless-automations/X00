@@ -47,6 +47,7 @@ lib.system {
           ids = {
             "21.11" = "jd-org-task",
             "21.12" = "xjd-lint",
+            "21.13" = "leak-scan",
           },
         },
       },

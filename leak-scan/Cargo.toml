@@ -1,7 +1,7 @@
 [package]
 name = "leak-scan"
 version = "0.1.0"
-description = "Refuses pushes that carry private inventory terms into a public repository"
+description = "X00.21.13 - Refuses pushes that carry private inventory terms into a public repository"
 edition = "2024"
 publish = false
 
