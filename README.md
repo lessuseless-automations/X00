@@ -1,3 +1,5 @@
+<!-- Generated from readme.ncl. Do not edit. -->
+
 # X00
 
 X00 is a public, abstracted starting point for running your work as a
@@ -5,13 +7,17 @@ X00 is a public, abstracted starting point for running your work as a
 You make your own system from it (`M01`, or any code you like) and change
 what you need.
 
-This is an early skeleton: the definitions exist, the tooling does not.
+This is an early skeleton: the definitions exist, little tooling does.
 
 ## Files
 
-- `schema.ncl`: Nickel contracts for a system, its IDs and its work packages
+- `schema.ncl`: contracts for a system, its IDs and its work packages
 - `example.ncl`: a made-up system to copy
-- `flake.nix`: runs the definitions with Nix; the Nickel files stay the source
+- `readme.ncl`: the source of this file
+- `ci.ncl`: the source of the CI workflow
+- `systems.ncl`: the platforms the flake and CI cover
+- `flake.nix`: runs all of the above with Nix
+- `REFERENCE.md`: every field, generated from `schema.ncl`
 
 ## Make your own system
 
@@ -52,8 +58,12 @@ public too.
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
-- `nix flake check`: checks the example against the contracts
+- `nix flake check`: checks the example, and that generated files are current
+- `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: writes the example as JSON
 
-From your own flake, `x00.lib.export pkgs ./. "system.ncl"` does the same for your
-system.
+`README.md`, `REFERENCE.md`, `systems.json` and `.github/workflows/ci.yml` are
+generated. Edit their `.ncl` sources instead.
+
+From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports
+your system.
