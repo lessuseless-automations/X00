@@ -3,38 +3,60 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
+  inputs.xd = {
+    url = "github:indeterminate-systems/xD/c7f555467af951b61cc1773aa5a2a5ca208a9ebf";
+    flake = false;
+  };
+
   outputs =
-    { self, nixpkgs }:
+    {
+      self,
+      nixpkgs,
+      xd,
+    }:
     let
       # systems.json is generated from systems.ncl
       systems = builtins.attrNames (builtins.fromJSON (builtins.readFile ./systems.json));
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      importPath = pkgs: pkgs.linkFarm "x00-import-path" {
-        "x00/schema.ncl" = ./schema.ncl;
-        "x00/lib.ncl" = ./lib.ncl;
-        "x00/system.ncl" = ./system.ncl;
-      };
+      importPath =
+        withXD: pkgs:
+        pkgs.linkFarm "x00-import-path" (
+          {
+            "x00/schema.ncl" = ./schema.ncl;
+            "x00/lib.ncl" = ./lib.ncl;
+            "x00/system.ncl" = ./system.ncl;
+          }
+          // nixpkgs.lib.optionalAttrs withXD {
+            "x00/custom.ncl" = ./custom.ncl;
+            "xd" = "${xd}/nickel";
+          }
+        );
 
       # Check a system's Nickel file against its contracts and write it as JSON
-      export =
-        pkgs: src: file:
+      exportWith =
+        withXD: pkgs: src: file:
         pkgs.runCommand "system.json"
           {
             nativeBuildInputs = [ pkgs.nickel ];
-            NICKEL_IMPORT_PATH = importPath pkgs;
+            NICKEL_IMPORT_PATH = importPath withXD pkgs;
           }
           ''
             nickel export ${src}/${file} > $out
           '';
 
       # A shell where `nickel export system.ncl` finds the schema
-      shell =
-        pkgs:
+      shellWith =
+        withXD: pkgs:
         pkgs.mkShell {
           packages = [ pkgs.nickel ];
-          NICKEL_IMPORT_PATH = importPath pkgs;
+          NICKEL_IMPORT_PATH = importPath withXD pkgs;
         };
+
+      export = exportWith false;
+      shell = shellWith false;
+      xdExport = exportWith true;
+      xdShell = shellWith true;
 
       generatedFiles = [
         "README.md"
@@ -62,11 +84,28 @@
     in
     {
       # For your own instance: x00.lib.export pkgs ./. "system.ncl"
-      lib = { inherit export shell; };
+      lib = {
+        inherit
+          export
+          shell
+          xdExport
+          xdShell
+          ;
+      };
 
       # nix flake init -t github:lessuseless-automations/X00
       templates = {
-        default = self.templates.system;
+        default = self.templates.jd-system;
+        jd-system = self.templates.system;
+        jd-meta-system = self.templates.meta-system;
+        xd-system = {
+          path = ./templates/xd-system;
+          description = "One system using a custom xD address pattern";
+        };
+        xd-meta-system = {
+          path = ./templates/xd-meta-system;
+          description = "Compose JD and custom xD systems";
+        };
         system = {
           path = ./templates/system;
           description = "One Johnny.Decimal system";
@@ -100,29 +139,19 @@
         example = export pkgs self "example.ncl";
         instance = export pkgs "${self}/templates/system" "system.ncl";
         composition = export pkgs "${self}/templates/meta-system" "meta-system.ncl";
-        invalid-compositions = pkgs.runCommand "invalid-compositions" {
-          nativeBuildInputs = [ pkgs.nickel ];
-          NICKEL_IMPORT_PATH = importPath pkgs;
-        } ''
-          cd ${self}/templates/meta-system
-          expect_rejection() {
-            if nickel export 2> "$TMPDIR/error" <<EOF
-          let schema = import "x00/schema.ncl" in
-          let primary = import "system.ncl" in
-          let member = import "research.ncl" in
-          { meta = primary, systems = $1 } | schema.MetaSystem
-          EOF
-            then
-              echo "Unexpectedly accepted $1" >&2
-              exit 1
-            fi
-            grep -q 'contract broken' "$TMPDIR/error" || { cat "$TMPDIR/error" >&2; exit 1; }
-          }
-          expect_rejection '[primary]'
-          expect_rejection '[member, member]'
-          expect_rejection '[{sys = "bad", title = "Invalid", ids = {}}]'
-          touch "$out"
-        '';
+        custom = xdExport pkgs "${self}/templates/xd-system" "system.ncl";
+        mixed = xdExport pkgs "${self}/templates/xd-meta-system" "meta-system.ncl";
+        contracts =
+          pkgs.runCommand "bootstrap-contracts"
+            {
+              nativeBuildInputs = [ pkgs.nickel ];
+              NICKEL_IMPORT_PATH = importPath true pkgs;
+            }
+            ''
+              cd ${self}
+              bash tests/contracts.sh
+              touch "$out"
+            '';
         generated = pkgs.runCommand "generated-is-current" { } (
           nixpkgs.lib.concatMapStrings (f: ''
             diff -u ${self}/${f} ${generated pkgs}/${f}
@@ -131,6 +160,9 @@
         );
       });
 
-      devShells = forAll (pkgs: { default = shell pkgs; });
+      devShells = forAll (pkgs: {
+        default = shell pkgs;
+        custom = xdShell pkgs;
+      });
     };
 }

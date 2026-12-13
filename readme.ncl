@@ -8,7 +8,8 @@ let full = "%{package.number}~%{id} %{name}" in
 
 let files = [
   ["system.ncl", "X00’s own public inventory"],
-  ["lib.ncl", "checks area and category numbering and derives the ID index"],
+  ["lib.ncl", "derives the JD index and provides a structured entry view"],
+  ["custom.ncl", "validates custom patterns and composes mixed systems"],
   ["schema.ncl", "contracts for a system, its IDs and its work packages"],
   ["example.ncl", "a made-up system to copy"],
   ["readme.ncl", "the source of this file"],
@@ -16,7 +17,9 @@ let files = [
   ["systems.ncl", "the platforms the flake and CI cover"],
   ["flake.nix", "runs all of the above with Nix"],
   ["templates/system/", "the default standalone template"],
-  ["templates/meta-system/", "a primary system and a second system composed with it"],
+  ["templates/meta-system/", "a primary JD system with a second JD member"],
+  ["templates/xd-system/", "a custom hexadecimal inventory"],
+  ["templates/xd-meta-system/", "a JD system with a custom member"],
   ["REFERENCE.md", "every field, generated from `schema.ncl`"],
 ] in
 
@@ -35,9 +38,10 @@ m%"
 
 # X00
 
-X00 provides two starting points for [Johnny.Decimal](https://johnnydecimal.com).
-Both use Nickel declarations and Nix. Neither requires an agent, tracker or
-memory service. Each build exports JSON and leaves your folders untouched.
+Use [Johnny.Decimal](https://johnnydecimal.com) or define local addresses with
+[xD](https://github.com/indeterminate-systems/xD). Start with one system or
+compose several. All four templates use Nickel and Nix and export JSON.
+Agents, trackers and memory services are optional.
 
 ## Files
 
@@ -49,27 +53,59 @@ In an empty folder, run one command.
 
 | Starting point | Command |
 | --- | --- |
-| Single system (default) | `nix flake init -t github:lessuseless-automations/X00#system` |
-| Multiple systems | `nix flake init -t github:lessuseless-automations/X00#meta-system` |
+| JD system (default) | `nix flake init -t github:lessuseless-automations/X00#jd-system` |
+| JD meta-system | `nix flake init -t github:lessuseless-automations/X00#jd-meta-system` |
+| Custom system | `nix flake init -t github:lessuseless-automations/X00#xd-system` |
+| Mixed meta-system | `nix flake init -t github:lessuseless-automations/X00#xd-meta-system` |
 
-Omitting the fragment also selects the single system. Both templates start
-with a fictional D01 declaration in `system.ncl`. Replace the code, title,
-areas and work packages. Each system has a code even when you use local
-addresses such as `11.11`.
-
-The meta-system template adds `research.ncl` and `meta-system.ncl`.
-The latter imports the primary declaration as `meta` and the others as
-`systems`. Add a member by copying `research.ncl`, choosing a distinct code
-and adding its import to the array. The shared `MetaSystem` contract checks
-all declarations and rejects repeated codes. Local IDs may repeat across
-systems. For example, `D01.11.11` and `R01.11.11` identify different projects.
+The original `#system` and `#meta-system` names still select the JD templates.
+Omitting the fragment selects `jd-system`.
 
 Run `git init && git add .`, then `nix flake check` and `nix build`.
-Read the JSON with `cat result`. Track the generated `flake.lock` to keep
-the same schema revision across machines.
+Read the JSON with `cat result`. Track `flake.lock` for reproducibility.
+Use `nix flake update x00` to adopt later releases.
 
-Your system imports `x00/lib.ncl` and its schema from this flake, so
-`nix flake update x00` brings in changes to the schema.
+### JD declarations
+
+Replace the fictional D01 in `system.ncl`. In `lib.system`, declare each
+ID once under its category. The flat `ids` map remains available in JSON.
+For structured records, `lib.entries system` yields values such as
+`{ address = "11.11", label = "notes-cli" }`. Existing flat declarations
+can still apply `schema.Declaration` directly. When both areas and a flat
+index are supplied there, they must agree.
+
+The JD meta-system adds `research.ncl` and `meta-system.ncl`. It imports
+one primary declaration as `meta` and the others as `systems`. Codes must
+be unique within each composition. Local IDs may repeat. For example,
+`D01.11.11` and `R01.11.11` are distinct. Codes carry no access rights.
+
+### Custom addresses
+
+The custom templates use xD's [pinned Nickel sources](https://github.com/indeterminate-systems/xD/tree/c7f555467af951b61cc1773aa5a2a5ca208a9ebf/nickel)
+under the [upstream license](https://github.com/indeterminate-systems/xD/blob/c7f555467af951b61cc1773aa5a2a5ca208a9ebf/LICENSE).
+JD-only exports do not import xD. Change the pattern in `system.ncl` or
+`storage.ncl` to choose a different grammar. Use one named space per system
+and a pattern with a space before its label. The name `jd` is reserved.
+`custom.system` checks canonical addresses, round-trips each label and
+checks work-package links. For example, `W0001~FF Shelf` targets `FF`,
+whose parsed address is `[255]`. The JSON `entries` map retains parsed
+addresses and labels. Keep the Nickel sources to reconstruct the pattern.
+
+Use `custom.compose` on the original declarations in `meta-system.ncl`.
+Either kind of system can be primary. The example links a shelf to a JD
+survey. For the opposite direction, put
+`{ system = "S01", space = "shelf", address = "FF" }` in a JD work
+package's `uses` list. Custom work packages use structured references.
+JD work packages also accept `AC.ID` and `SYS.AC.ID` strings.
+
+### Validation and upgrades
+
+Malformed ranges, mismatched category prefixes, duplicate package numbers
+and missing local ID targets now fail validation. Standalone declarations
+can mention other systems. Inspect `schema.externalTargets system` for
+references that still need resolution. Apply `schema.ClosedReferences`
+after validation to disallow external targets. Composition checks every
+reference against the target member's space and inventory.
 
 GitHub's "Use this template" button does something else: it makes a full,
 independent copy of this repository that does not follow later changes.
@@ -97,20 +133,25 @@ The templates do not enforce permissions.
 
 References point one way: a private system may name public IDs, and a public
 one never names private ones. Whatever a public project depends on must be
-public too.
+public too. After checking the sources and dependencies, apply a reviewed
+allowlist to the validated composition, for example
+`group | (schema.PublicMembers ["D01", "R01"])`. This checks membership.
+It cannot discover repository visibility or enforce filesystem permissions.
 
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
-- `nix flake check`: checks both templates, X00, the example, invalid
+- `nix flake check`: checks all four templates, X00, the example, invalid
   compositions and generated files
 - `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: exports X00 as JSON
 - `nix build .#example`: exports the fictional system as JSON
 
-`README.md`, `REFERENCE.md`, `systems.json`, both `templates/*/system.ncl` files and
+`README.md`, `REFERENCE.md`, `systems.json`, the two JD template `system.ncl` files and
 `.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.
 
 From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports
-your system, and `x00.lib.shell pkgs` gives a shell that finds the schema.
+your JD system. Use `x00.lib.shell pkgs` for its shell. The custom equivalents
+are `x00.lib.xdExport` and `x00.lib.xdShell`. In this repository, run
+`nix develop .#custom` for xD imports.
 "%

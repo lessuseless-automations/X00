@@ -18,7 +18,25 @@
     },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "xd": "xd"
+      }
+    },
+    "xd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795280806,
+        "narHash": "sha256-q2l6gVj8dhkKtMrfFQ6x44QMjtVfIfd2wj/jU69fpfw=",
+        "owner": "indeterminate-systems",
+        "repo": "xD",
+        "rev": "c7f555467af951b61cc1773aa5a2a5ca208a9ebf",
+        "type": "github"
+      },
+      "original": {
+        "owner": "indeterminate-systems",
+        "repo": "xD",
+        "rev": "c7f555467af951b61cc1773aa5a2a5ca208a9ebf",
+        "type": "github"
       }
     }
   },

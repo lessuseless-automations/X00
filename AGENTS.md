@@ -13,3 +13,8 @@ working locally. Record dependencies only when one task needs another's output.
 Before closing, read back the issue, link the change and report observed test
 results. If tracking is unavailable, keep a pending note with the decision.
 Keep private IDs, paths, task links and agent transcripts out of this repository.
+
+For bootstrap changes, run `bash tests/bootstrap.sh` from the checkout. It uses
+temporary directories and a local input override. Pass a full GitHub flake
+reference ending in the published revision to test clean installs after release.
+Use `nix develop .#custom` for xD imports.

@@ -6,7 +6,7 @@ A flat repository keeps source paths stable when areas or categories change.
 Declare the hierarchy in system.ncl and derive the flat ID index for consumers.
 Keep the template fictional and independent of the public inventory.
 
-Open issues
+Related issues
 
 - `x00-2y8` Reject an additional hand-written ID index and nonnumeric area ranges.
 - `x00-g1m` Validate local references and reject dependencies on nonpublic systems.
@@ -22,3 +22,17 @@ system codes. Both templates work without agent services. Each installation
 chooses its own inventory and members.
 
 Implementation and checks are tracked in `x00-bfq`.
+
+## X00.00.00 · 2026-12-13 · Accepted · Choose addressing and composition independently
+
+Offer jd-system, jd-meta-system, xd-system and xd-meta-system. Preserve the
+original JD selectors and their JSON shape. A code selects a system within
+its composition. Each system interprets its own addresses. A typed target
+keeps that interpretation explicit when two members use different grammars.
+
+Use pinned xD Nickel patterns for custom addresses. Keep JD entry labels
+as strings on disk and expose a structured view for callers. Validate local
+targets at declaration time and external targets when membership is known.
+Require a separate visibility review for public compositions.
+
+Tracked under `x00-qgr`, `x00-2y8`, `x00-g1m` and `x00-fji`.
