@@ -10,8 +10,11 @@
       systems = builtins.attrNames (builtins.fromJSON (builtins.readFile ./systems.json));
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
-      # Lets another system write `import "x00/schema.ncl"`
-      importPath = pkgs: pkgs.linkFarm "x00-import-path" { "x00/schema.ncl" = ./schema.ncl; };
+      importPath = pkgs: pkgs.linkFarm "x00-import-path" {
+        "x00/schema.ncl" = ./schema.ncl;
+        "x00/lib.ncl" = ./lib.ncl;
+        "x00/system.ncl" = ./system.ncl;
+      };
 
       # Check a system's Nickel file against its contracts and write it as JSON
       export =
@@ -52,7 +55,7 @@
           echo '# Generated from ci.ncl. Do not edit.' > $out/.github/workflows/ci.yml
           nickel export ci.ncl --format yaml >> $out/.github/workflows/ci.yml
           echo '# Your system. Replace the made-up values with yours.' > $out/template/system.ncl
-          sed -e '/^#/d' -e 's|import "schema.ncl"|import "x00/schema.ncl"|' example.ncl >> $out/template/system.ncl
+          sed -e '/^#/d' -e 's|import "lib.ncl"|import "x00/lib.ncl"|' example.ncl >> $out/template/system.ncl
         '';
     in
     {
@@ -66,7 +69,8 @@
       };
 
       packages = forAll (pkgs: {
-        default = export pkgs self "example.ncl";
+        default = export pkgs self "system.ncl";
+        example = export pkgs self "example.ncl";
         generated = generated pkgs;
       });
 
@@ -83,6 +87,7 @@
       });
 
       checks = forAll (pkgs: {
+        system = export pkgs self "system.ncl";
         example = export pkgs self "example.ncl";
         instance = export pkgs "${self}/template" "system.ncl";
         generated = pkgs.runCommand "generated-is-current" { } (

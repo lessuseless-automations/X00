@@ -7,6 +7,8 @@ let name = package.title in
 let full = "%{package.number}~%{id} %{name}" in
 
 let files = [
+  ["system.ncl", "X00’s own public inventory"],
+  ["lib.ncl", "checks area and category numbering and derives the ID index"],
   ["schema.ncl", "contracts for a system, its IDs and its work packages"],
   ["example.ncl", "a made-up system to copy"],
   ["readme.ncl", "the source of this file"],
@@ -34,7 +36,7 @@ m%"
 
 X00 is a public, abstracted starting point for running your work as a
 [Johnny.Decimal](https://johnnydecimal.com) system that agents maintain.
-You make your own system from it (`M01`, or any code you like) and change
+You make your own system from it (`D01`, or any code you like) and change
 what you need.
 
 This is an early skeleton: the definitions exist, little tooling does.
@@ -49,10 +51,10 @@ In an empty folder:
 
 1. `nix flake init -t github:lessuseless-automations/X00`
 2. In `system.ncl`, choose a system code (a letter and two digits) and replace
-   the IDs and work packages with yours.
+   the areas, categories, IDs and work packages with yours.
 3. `git init && git add .`, then `nix flake check`
 
-Your system imports `x00/schema.ncl` from this flake, so
+Your system imports `x00/lib.ncl` and its schema from this flake, so
 `nix flake update x00` brings in changes to the schema.
 
 GitHub's "Use this template" button does something else: it makes a full,
@@ -67,7 +69,7 @@ These are X00 conventions. Johnny.Decimal defines work packages
 | --- | --- |
 %{lines (fun n => "| %{std.array.at 0 n} | %{std.array.at 1 n} |") names}
 
-Public projects are indexed here under `X00` IDs, like `X00.41.11`.
+Public projects are indexed here under `X00` IDs, like `X00.11.11`.
 
 Repositories keep their own names. A repository is the lasting home of an ID;
 a work package is a piece of work that uses one or more of them.
@@ -86,10 +88,11 @@ public too.
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
-- `nix flake check`: checks the example and the template, and that generated
+- `nix flake check`: checks X00, the example and the template, and that generated
   files are current
 - `nix run .#generate`: rewrites the generated files after you edit a source
-- `nix build`: writes the example as JSON
+- `nix build`: exports X00 as JSON
+- `nix build .#example`: exports the fictional system as JSON
 
 `README.md`, `REFERENCE.md`, `systems.json`, `template/system.ncl` and
 `.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.

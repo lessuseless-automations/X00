@@ -10,6 +10,15 @@ let Id = matches "^[0-9]{2}\\.[0-9]{2}$" in
 let Reference = matches "^([A-Z][0-9]{2}\\.)?[0-9]{2}\\.[0-9]{2}$" in
 let WorkPackageNumber = matches "^W[0-9]{4}$" in
 
+let Category = {
+  title | String,
+  ids | { _ : String } | default = {},
+} in
+let AreaMap = { _ : {
+  title | String,
+  categories | { _ : Category } | default = {},
+} } in
+
 let RuntimeSpec = {
   name | doc "Where the work runs, like claude.ai or claude-code" | String,
   title | doc "Optional. The project's title, for runtimes that have projects" | String | optional,
@@ -42,12 +51,14 @@ let UniqueNumbers =
 in
 
 {
+  Areas | doc "Area ranges containing numbered categories and their ID titles" = AreaMap,
   Runtime | doc "One place a work package runs" = RuntimeSpec,
   WorkPackage | doc "A piece of work linked to an ID" = WorkPackageSpec,
   Grant | doc "A declared exception to the agent-only write rule" = GrantSpec,
   Declaration | doc "A whole system" = {
     sys | doc "The system code: a letter and two digits" | SystemCode,
     title | doc "The system's name" | String,
+    areas | doc "Optional hierarchy for systems built with lib.system" | AreaMap | optional,
     ids | doc "ID to title" | { _ : String },
     work_packages | doc "A list of work packages" | Array WorkPackageSpec | UniqueNumbers | default = [],
     grants | doc "A list of grants" | Array GrantSpec | default = [],

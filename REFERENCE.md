@@ -1,6 +1,16 @@
+# `Areas`
+
+Area ranges containing numbered categories and their ID titles
+
 # `Declaration`
 
 A whole system
+
+## `areas`
+
+- `areas | AreaMap`
+
+Optional hierarchy for systems built with lib.system
 
 ## `grants`
 
