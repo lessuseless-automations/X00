@@ -17,14 +17,23 @@ This is an early skeleton: the definitions exist, little tooling does.
 - `ci.ncl`: the source of the CI workflow
 - `systems.ncl`: the platforms the flake and CI cover
 - `flake.nix`: runs all of the above with Nix
+- `template/`: what a new system starts with
 - `REFERENCE.md`: every field, generated from `schema.ncl`
 
 ## Make your own system
 
-1. Copy `schema.ncl` and `example.ncl` into your own repository.
-2. Choose a system code: a letter and two digits.
-3. Replace the IDs and work packages with yours.
-4. Check it: `nickel export example.ncl`
+In an empty folder:
+
+1. `nix flake init -t github:lessuseless-automations/X00`
+2. In `system.ncl`, choose a system code (a letter and two digits) and replace
+   the IDs and work packages with yours.
+3. `git init && git add .`, then `nix flake check`
+
+Your system imports `x00/schema.ncl` from this flake, so
+`nix flake update x00` brings in changes to the schema.
+
+GitHub's "Use this template" button does something else: it makes a full,
+independent copy of this repository that does not follow later changes.
 
 ## Names
 
@@ -58,12 +67,13 @@ public too.
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
-- `nix flake check`: checks the example, and that generated files are current
+- `nix flake check`: checks the example and the template, and that generated
+  files are current
 - `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: writes the example as JSON
 
-`README.md`, `REFERENCE.md`, `systems.json` and `.github/workflows/ci.yml` are
-generated. Edit their `.ncl` sources instead.
+`README.md`, `REFERENCE.md`, `systems.json`, `template/system.ncl` and
+`.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.
 
 From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports
-your system.
+your system, and `x00.lib.shell pkgs` gives a shell that finds the schema.
