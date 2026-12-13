@@ -57,7 +57,7 @@ when tracking resumes. Issue closure requires separate review.
 
 Related work `x00-srr`
 
-## X00.00.00 · 2026-12-13 · Proposed · Scan public pushes for private terms
+## X00.00.00 · 2026-12-13 · Accepted · Scan public pushes for private terms
 
 Decision Publish `leak-scan`, a Rust pre-push scanner built by the flake. It
 derives its terms from the private and public system files through
@@ -71,4 +71,4 @@ Consequences X00 depends on nickel-embed at a pinned revision. Hooks are local
 and can be skipped, so branch protection on the host remains necessary. The
 meta-system template is the fixture: its private names must be refused.
 
-Related work `x00-PENDING`
+Related work `x00-5vw`
