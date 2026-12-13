@@ -36,3 +36,10 @@ targets at declaration time and external targets when membership is known.
 Require a separate visibility review for public compositions.
 
 Tracked under `x00-qgr`, `x00-2y8`, `x00-g1m` and `x00-fji`.
+
+## X00.00.00 · 2026-12-13 · Accepted · Optional tracking adapter
+
+For x00-gke, expose `lib.tracking` separately from inventory exports. Reuse
+the Vix Gebed role and Yen MCP sink reducer to keep one protocol definition.
+Callers supply source pins and an executable implementing the MCP subcommand.
+They control registry selection and isolation. No template enables tracking.

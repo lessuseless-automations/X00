@@ -35,6 +35,7 @@ reject() {
 
 accept 'std.test.assert_all [lib.entries base == [{address="11.11",label="Notes"}]]'
 accept 'base | schema.Declaration'
+accept '[{meta=primary, systems=[member]} | schema.MetaSystem, {meta=primary, systems=[]} | schema.MetaSystem]'
 accept 'primary | schema.ClosedReferences'
 accept 'shelf | schema.ClosedReferences'
 accept '(import "templates/meta-system/meta-system.ncl") | (schema.PublicMembers ["D01","R01"])'

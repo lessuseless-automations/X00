@@ -135,3 +135,14 @@ From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports
 your JD system. Use `x00.lib.shell pkgs` for its shell. The custom equivalents
 are `x00.lib.xdExport` and `x00.lib.xdShell`. In this repository, run
 `nix develop .#custom` for xD imports.
+
+## Optional Gebed tracking
+
+A deployment can evaluate a single MCP server with
+`x00.lib.tracking { inherit inputs; command = "/opt/demo/agent-tools"; }`.
+Supply pinned source paths named `vix`, `yen` and `nixpkgs` in `inputs`.
+The executable must accept `mcp` and connect to your chosen board over
+standard input and output. The adapter uses Vix’s Gebed contribution and
+Yen’s list reducer. It installs no services. The returned `gebed` entry
+can be passed to an MCP client. Use `{ enabled = false; }` for an empty
+result without supplying inputs. All four templates work independently.

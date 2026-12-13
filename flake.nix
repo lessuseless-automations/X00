@@ -85,6 +85,7 @@
     {
       # For your own instance: x00.lib.export pkgs ./. "system.ncl"
       lib = {
+        tracking = import ./tracking.nix;
         inherit
           export
           shell
@@ -135,6 +136,7 @@
       });
 
       checks = forAll (pkgs: {
+        trackingDisabled = assert self.lib.tracking { enabled = false; } == {}; pkgs.runCommand "tracking-disabled" {} "touch $out";
         system = export pkgs self "system.ncl";
         example = export pkgs self "example.ncl";
         instance = export pkgs "${self}/templates/system" "system.ncl";
