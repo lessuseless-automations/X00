@@ -119,14 +119,37 @@ allowlist to the validated composition, for example
 `group | (schema.PublicMembers ["D01", "R01"])`. This checks membership.
 It cannot discover repository visibility or enforce filesystem permissions.
 
+### Leak scan before public pushes
+
+`nix build .#leak-scan` builds a scanner that refuses a push adding a private
+system's terms to a public repository. It reads both system files and blocks
+the private code followed by `.` or `-`, every private address, and each
+private name the public system does not also use. An optional terms file adds
+paths or hosts, one per line, and a line starting with `!` drops a name that
+is too generic. Only commit messages, paths and added lines count. If the
+scanner cannot run, the push is refused. In the public checkout, save this as
+`.git/hooks/pre-push` and make it executable:
+
+```sh
+#!/bin/sh
+exec /path/to/leak-scan pre-push /path/to/private/system.ncl \
+  /path/to/public/system.ncl /path/to/private/leak-terms.txt
+```
+
+`leak-scan range PRIVATE PUBLIC [TERMS] -- --all` scans existing history.
+`x00/` imports resolve to the public file's directory, then to
+`NICKEL_IMPORT_PATH`. Hooks are local and `git push --no-verify` skips them,
+so also protect the default branch on the host.
+
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
 - `nix flake check`: checks all four templates, X00, the example, invalid
-  compositions and generated files
+  compositions, the leak scanner and generated files
 - `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: exports X00 as JSON
 - `nix build .#example`: exports the fictional system as JSON
+- `nix build .#leak-scan`: builds the pre-push leak scanner
 
 `README.md`, `REFERENCE.md`, `systems.json`, the two JD template `system.ncl` files and
 `.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.

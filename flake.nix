@@ -53,6 +53,46 @@
           NICKEL_IMPORT_PATH = importPath withXD pkgs;
         };
 
+      # Refuses pushes that add a private system's terms to a public repository
+      leakScan =
+        pkgs:
+        pkgs.rustPlatform.buildRustPackage {
+          pname = "leak-scan";
+          version = "0.1.0";
+          src = ./leak-scan;
+          cargoLock = {
+            lockFile = ./leak-scan/Cargo.lock;
+            outputHashes."nickel-embed-0.1.0" = "sha256-wlxWKd9u7E1s43FS1v28vJVJexuFOzp5xUrK+g6HmZY=";
+          };
+          nativeCheckInputs = [ pkgs.git ];
+          meta.mainProgram = "leak-scan";
+        };
+
+      # The meta-system template: D01 is private, R01 public
+      leakScanTemplate =
+        pkgs:
+        pkgs.runCommand "leak-scan-template"
+          {
+            nativeBuildInputs = [
+              pkgs.git
+              (leakScan pkgs)
+            ];
+            NICKEL_IMPORT_PATH = importPath false pkgs;
+          }
+          ''
+            cp -r ${self}/templates/meta-system t && chmod -R u+w t && cd t
+            export HOME=$TMPDIR GIT_AUTHOR_NAME=T GIT_AUTHOR_EMAIL=t@example.invalid
+            export GIT_COMMITTER_NAME=T GIT_COMMITTER_EMAIL=t@example.invalid
+            scan() { leak-scan range system.ncl research.ncl -- HEAD~1..HEAD; }
+            git init -q && git add . && git commit -qm base
+            echo "bird counts are public" > notes.md && git add notes.md && git commit -qm public
+            scan
+            echo "see notes-cli" >> notes.md && git commit -qam private
+            set +e; scan; status=$?; set -e
+            test "$status" -eq 1
+            touch $out
+          '';
+
       export = exportWith false;
       shell = shellWith false;
       xdExport = exportWith true;
@@ -121,6 +161,7 @@
         default = export pkgs self "system.ncl";
         example = export pkgs self "example.ncl";
         generated = generated pkgs;
+        leak-scan = leakScan pkgs;
       });
 
       apps = forAll (pkgs: {
@@ -143,6 +184,8 @@
         composition = export pkgs "${self}/templates/meta-system" "meta-system.ncl";
         custom = xdExport pkgs "${self}/templates/xd-system" "system.ncl";
         mixed = xdExport pkgs "${self}/templates/xd-meta-system" "meta-system.ncl";
+        leak-scan = leakScan pkgs;
+        leak-scan-template = leakScanTemplate pkgs;
         contracts =
           pkgs.runCommand "bootstrap-contracts"
             {

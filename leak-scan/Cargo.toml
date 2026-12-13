@@ -1,0 +1,12 @@
+[package]
+name = "leak-scan"
+version = "0.1.0"
+description = "Refuses pushes that carry private inventory terms into a public repository"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Same pin as xD's xd-nickel: nickel-embed isn't released yet.
+nickel-embed = { git = "https://github.com/bahiamovementcenter/rust-nickel", rev = "268127d" }
+serde = { version = "1", features = ["derive"] }
+tempfile = "3"
