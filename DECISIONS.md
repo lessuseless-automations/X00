@@ -43,3 +43,16 @@ For x00-gke, expose `lib.tracking` separately from inventory exports. Reuse
 the Vix Gebed role and Yen MCP sink reducer to keep one protocol definition.
 Callers supply source pins and an executable implementing the MCP subcommand.
 They control registry selection and isolation. No template enables tracking.
+
+## X00.00.00 · 2026-12-13 · Accepted · Review decisions across sessions
+
+Decision Read existing decisions before edits and link committed decisions
+to their owning issues after verification.
+
+Rationale A future session can recover the choice and inspect its evidence
+without a transcript or a memory service.
+
+Consequences Offline review remains available. Reconcile pending evidence
+when tracking resumes. Issue closure requires separate review.
+
+Related work `x00-srr`
