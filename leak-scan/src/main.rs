@@ -24,14 +24,20 @@ struct Inventory {
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
-/// Evaluates a system file. `x00/` imports resolve to the public checkout,
-/// then to `NICKEL_IMPORT_PATH`, as in X00's shells and exports.
+/// Evaluates a system file. `x00/` imports resolve to the public file's
+/// directory, then its parent (for a JDex in `00.00/`), then to
+/// `NICKEL_IMPORT_PATH`, as in X00's shells and exports.
 fn load(file: &Path, public_dir: &Path) -> Result<Inventory> {
-    let links = tempfile::tempdir()?;
-    std::os::unix::fs::symlink(public_dir.canonicalize()?, links.path().join("x00"))?;
+    let public_dir = public_dir.canonicalize()?;
+    let mut links = Vec::new();
+    for dir in [Some(public_dir.as_path()), public_dir.parent()].into_iter().flatten() {
+        let link = tempfile::tempdir()?;
+        std::os::unix::fs::symlink(dir, link.path().join("x00"))?;
+        links.push(link);
+    }
     let mut program = Program::builder()
         .source(Source::file(file))
-        .import_path(links.path())
+        .import_paths(links.iter().map(|l| l.path().to_path_buf()))
         .import_paths_from_env()
         .build()?;
     Ok(program.eval_deep_for_export()?.to_serde()?)

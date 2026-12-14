@@ -72,6 +72,12 @@ Exceptions to agent-only writes
 
 Local ID to title. Must equal the hierarchy index when areas exist.
 
+## `paths`
+
+- `paths | { _ : Array String }`
+
+Repository paths each local ID owns, relative to the repository root
+
 ## `sys`
 
 - `sys | SystemCode`

@@ -9,7 +9,8 @@ Agents, trackers and memory services are optional.
 
 ## Files
 
-- `system.ncl`: X00’s own public inventory
+- `00.00/system.ncl`: the JDex: X00’s own public inventory and the paths each ID owns
+- `00.00/+ <ID>/DECISIONS.md`: decisions about one ID, as extended children of the JDex
 - `lib.ncl`: derives the JD index and provides a structured entry view
 - `custom.ncl`: validates custom patterns and composes mixed systems
 - `schema.ncl`: contracts for a system, its IDs and its work packages
@@ -23,6 +24,8 @@ Agents, trackers and memory services are optional.
 - `templates/xd-system/`: a custom hexadecimal inventory
 - `templates/xd-meta-system/`: a JD system with a custom member
 - `REFERENCE.md`: every field, generated from `schema.ncl`
+- `leak-scan/`: the pre-push leak scanner
+- `tests/`: shell checks run by the flake, including the address check
 
 ## Choose a template
 
@@ -137,15 +140,16 @@ exec /path/to/leak-scan pre-push /path/to/private/system.ncl \
 ```
 
 `leak-scan range PRIVATE PUBLIC [TERMS] -- --all` scans existing history.
-`x00/` imports resolve to the public file's directory, then to
-`NICKEL_IMPORT_PATH`. Hooks are local and `git push --no-verify` skips them,
+`x00/` imports resolve to the public file's directory, then its parent,
+then to `NICKEL_IMPORT_PATH`. Hooks are local and `git push --no-verify` skips them,
 so also protect the default branch on the host.
 
 ## With Nix
 
 - `nix develop`: a shell with `nickel`
 - `nix flake check`: checks all four templates, X00, the example, invalid
-  compositions, the leak scanner and generated files
+  compositions, the leak scanner, that every path has an address, and
+  generated files
 - `nix run .#generate`: rewrites the generated files after you edit a source
 - `nix build`: exports X00 as JSON
 - `nix build .#example`: exports the fictional system as JSON

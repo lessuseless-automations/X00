@@ -1,4 +1,4 @@
-let lib = import "lib.ncl" in
+let lib = import "x00/lib.ncl" in
 lib.system {
   sys = "X00",
   title = "Meta-system core's source",
@@ -10,10 +10,31 @@ lib.system {
           title = "Standard zeros",
           ids = {
             "00.00" = "JDex",
+            "00.02" = "Task and project management",
+            "00.05" = "Lair",
           },
         },
-        "01" = { title = "Specs and schemas" },
-        "03" = { title = "Spec templates" },
+        "01" = {
+          title = "Specs and schemas",
+          ids = {
+            "01.11" = "schema",
+            "01.12" = "lib",
+            "01.13" = "example",
+          },
+        },
+        "02" = {
+          title = "Documentation",
+          ids = { "02.11" = "readme" },
+        },
+        "03" = {
+          title = "Spec templates",
+          ids = {
+            "03.11" = "jd-system",
+            "03.12" = "jd-meta-system",
+            "03.13" = "xd-system",
+            "03.14" = "xd-meta-system",
+          },
+        },
         "04" = {
           title = "Libraries",
           ids = {
@@ -55,6 +76,13 @@ lib.system {
     "40-49" = {
       title = "Infrastructure",
       categories = {
+        "41" = {
+          title = "Build and CI",
+          ids = {
+            "41.11" = "flake",
+            "41.12" = "checks",
+          },
+        },
         "42" = {
           title = "Dev templates",
           ids = {
@@ -70,9 +98,28 @@ lib.system {
           title = "Agent platforms",
           ids = {
             "51.11" = "xdg-agents",
+            "51.12" = "tracking adapter",
           },
         },
       },
     },
+  },
+  # Every tracked path belongs to one ID. tests/addresses.sh checks both ways.
+  paths = {
+    "00.00" = ["00.00"],
+    "00.02" = [".beads"],
+    "00.05" = ["AGENTS.md", "CLAUDE.md"],
+    "01.11" = ["schema.ncl", "REFERENCE.md"],
+    "01.12" = ["lib.ncl", "custom.ncl"],
+    "01.13" = ["example.ncl"],
+    "02.11" = ["readme.ncl", "README.md"],
+    "03.11" = ["templates/system"],
+    "03.12" = ["templates/meta-system"],
+    "03.13" = ["templates/xd-system"],
+    "03.14" = ["templates/xd-meta-system"],
+    "21.13" = ["leak-scan"],
+    "41.11" = ["flake.nix", "flake.lock"],
+    "41.12" = ["tests", "ci.ncl", ".github", "systems.ncl", "systems.json"],
+    "51.12" = ["tracking.nix"],
   },
 }
