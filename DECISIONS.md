@@ -88,7 +88,7 @@ address differs from its folder.
 | --- | --- |
 | 00.00 JDex | `00.00/`: `system.ncl` and `+ <ID>/DECISIONS.md` |
 | 00.02 Task and project management | `.beads/` |
-| 00.05 AI | `AGENTS.md`, `CLAUDE.md` |
+| 00.05 Lair | `AGENTS.md`, `CLAUDE.md` |
 | 01.11 schema | `schema.ncl`, `REFERENCE.md` (generated) |
 | 01.12 lib | `lib.ncl`, `custom.ncl` |
 | 01.13 example | `example.ncl` |
@@ -110,7 +110,8 @@ import name `x00/system.ncl`, so dependent systems are unaffected, but local
 paths such as pre-push hooks change. The existing decisions move into
 `+ 00.00` and `+ 21.13`. Decision tooling reads the `00.00/` tree instead of
 one file. Extended children are derived from the folders, not listed by hand.
-Template decisions stay outside the copied template folders. The `.05` slot
-name and the schema field recording each ID's paths are open.
+Template decisions stay outside the copied template folders. Slot `.05` is
+named Lair, the agents' home, for the system and each category, in place of
+the official name AI. The schema field recording each ID's paths is open.
 
 Related work `x00-PENDING`
