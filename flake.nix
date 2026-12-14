@@ -25,7 +25,7 @@
           {
             "x00/schema.ncl" = ./schema.ncl;
             "x00/lib.ncl" = ./lib.ncl;
-            "x00/system.ncl" = ./system.ncl;
+            "x00/system.ncl" = ./00.00/system.ncl;
           }
           // nixpkgs.lib.optionalAttrs withXD {
             "x00/custom.ncl" = ./custom.ncl;
@@ -158,7 +158,7 @@
       };
 
       packages = forAll (pkgs: {
-        default = export pkgs self "system.ncl";
+        default = export pkgs self "00.00/system.ncl";
         example = export pkgs self "example.ncl";
         generated = generated pkgs;
         leak-scan = leakScan pkgs;
@@ -178,7 +178,7 @@
 
       checks = forAll (pkgs: {
         trackingDisabled = assert self.lib.tracking { enabled = false; } == {}; pkgs.runCommand "tracking-disabled" {} "touch $out";
-        system = export pkgs self "system.ncl";
+        system = export pkgs self "00.00/system.ncl";
         example = export pkgs self "example.ncl";
         instance = export pkgs "${self}/templates/system" "system.ncl";
         composition = export pkgs "${self}/templates/meta-system" "meta-system.ncl";
@@ -186,6 +186,23 @@
         mixed = xdExport pkgs "${self}/templates/xd-meta-system" "meta-system.ncl";
         leak-scan = leakScan pkgs;
         leak-scan-template = leakScanTemplate pkgs;
+        addresses =
+          pkgs.runCommand "addresses"
+            {
+              nativeBuildInputs = [
+                pkgs.nickel
+                pkgs.jq
+              ];
+              NICKEL_IMPORT_PATH = importPath false pkgs;
+            }
+            ''
+              cd ${self}
+              bash tests/addresses.sh
+              # The check must refuse a file that no ID claims
+              cp -r ${self} "$TMPDIR/t" && chmod -R u+w "$TMPDIR/t" && touch "$TMPDIR/t/stray"
+              (cd "$TMPDIR/t" && bash tests/addresses.sh 2>&1 || true) | grep -qx "addresses: no ID claims: stray"
+              touch "$out"
+            '';
         contracts =
           pkgs.runCommand "bootstrap-contracts"
             {

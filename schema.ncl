@@ -79,6 +79,10 @@ let Fields = {
   ids | doc "Local ID to title. Must equal the hierarchy index when areas exist." | { _ : String },
   work_packages | doc "Work packages" | Array WorkPackageSpec | UniqueNumbers | default = [],
   grants | doc "Exceptions to agent-only writes" | Array GrantSpec | default = [],
+  paths
+    | doc "Repository paths each local ID owns, relative to the repository root"
+    | { _ : Array String }
+    | optional,
 } in
 
 # Keep custom addresses opaque. Only the JD string form has a fixed prefix.
@@ -100,7 +104,7 @@ let all_uses = fun member valid =>
   std.array.all (fun wp => std.array.all (fun r => valid (target member.sys r)) wp.uses)
     member.work_packages
 in
-let LocalReferences = check "Unknown work package, runtime, grant or local dependency target"
+let LocalReferences = check "Unknown work package, runtime, grant, path owner or local dependency target"
   (fun member =>
     let exists = fun id => std.record.has_field id member.ids in
     std.array.all (fun wp =>
@@ -109,6 +113,7 @@ let LocalReferences = check "Unknown work package, runtime, grant or local depen
       ) (std.record.get_or "runtime" [] wp)
     ) member.work_packages
     && std.array.all (fun grant => exists grant.id) (std.record.get_or "grants" [] member)
+    && std.array.all exists (std.record.fields (std.record.get_or "paths" {} member))
     && all_uses member (fun ref => ref.system != member.sys || resolves member ref))
 in
 let DeclarationSpec = std.contract.Sequence [
