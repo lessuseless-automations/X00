@@ -114,4 +114,4 @@ Template decisions stay outside the copied template folders. Slot `.05` is
 named Lair, the agents' home, for the system and each category, in place of
 the official name AI. The schema field recording each ID's paths is open.
 
-Related work `x00-PENDING`
+Related work `x00-6v1`
