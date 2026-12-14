@@ -72,3 +72,46 @@ and can be skipped, so branch protection on the host remains necessary. The
 meta-system template is the fixture: its private names must be refused.
 
 Related work `x00-5vw`
+
+## X00.00.00 · 2026-12-13 · Proposed · Address every repository path
+
+Decision Every tracked path in the repository belongs to an ID in the JDex.
+The JDex lives in folder `00.00/`: the index `system.ncl` at its top level,
+and decisions as extended children `00.00+ <ID>`, one folder per ID, in
+`00.00/+ <ID>/DECISIONS.md`. Category-wide decisions use `+ AC.00`. Code
+paths stay flat, as decided in "Declare the hierarchy in Nickel". A flake
+check fails when a tracked path is claimed by no ID, when an ID claims a path
+that does not exist, when a `+` folder names no JDex entry, or when a heading's
+address differs from its folder.
+
+| Address | Paths |
+| --- | --- |
+| 00.00 JDex | `00.00/`: `system.ncl` and `+ <ID>/DECISIONS.md` |
+| 00.02 Task and project management | `.beads/` |
+| 00.05 Lair | `AGENTS.md`, `CLAUDE.md` |
+| 01.11 schema | `schema.ncl`, `REFERENCE.md` (generated) |
+| 01.12 lib | `lib.ncl`, `custom.ncl` |
+| 01.13 example | `example.ncl` |
+| 02.11 readme | `readme.ncl`, `README.md` (generated) |
+| 03.11 to 03.14 | `templates/system`, `templates/meta-system`, `templates/xd-system`, `templates/xd-meta-system` |
+| 21.13 leak-scan | `leak-scan/` |
+| 41.11 flake | `flake.nix`, `flake.lock`, `.gitignore` |
+| 41.12 checks | `tests/`, `ci.ncl`, `.github/` (generated), `systems.ncl`, `systems.json` |
+| 51.12 tracking adapter | `tracking.nix` |
+
+Rationale The JDex is the source of truth for what the repository contains.
+Johnny.Decimal keeps notes on an entry with the JDex and splits long notes
+into extended children, so decisions sit beside the index, keyed by the ID
+they concern. Flat code paths stay stable when an item changes category;
+only its `+` folder is renamed.
+
+Consequences `system.ncl` moves to `00.00/system.ncl`. The flake keeps the
+import name `x00/system.ncl`, so dependent systems are unaffected, but local
+paths such as pre-push hooks change. The existing decisions move into
+`+ 00.00` and `+ 21.13`. Decision tooling reads the `00.00/` tree instead of
+one file. Extended children are derived from the folders, not listed by hand.
+Template decisions stay outside the copied template folders. Slot `.05` is
+named Lair, the agents' home, for the system and each category, in place of
+the official name AI. The schema field recording each ID's paths is open.
+
+Related work `x00-6v1`
