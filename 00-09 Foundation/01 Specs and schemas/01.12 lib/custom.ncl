@@ -1,6 +1,6 @@
 # xD owns local grammar. Keep its executable pattern until validation is complete.
 let xd = import "xd/main.ncl" in
-let schema = import "schema.ncl" in
+let schema = import "x00/schema.ncl" in
 let Package = {
   number | schema.PackageNumber,
   id | std.string.NonEmpty,

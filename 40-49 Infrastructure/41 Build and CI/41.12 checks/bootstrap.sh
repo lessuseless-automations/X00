@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Exercise real flake init clients from this checkout or a published revision.
 set -eu
-root=$(cd "$(dirname "$0")/.." && pwd)
+# This script sits in area/category/ID, three folders below the root.
+root=$(cd "$(dirname "$0")/../../.." && pwd)
 ref=${1:-git+file:$root}
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT

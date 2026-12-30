@@ -85,3 +85,34 @@ declarations and their JSON are unchanged. Template decisions stay outside
 the copied template folders. The new IDs are listed in `00.00/system.ncl`.
 
 Related work `x00-6v1`
+
+## X00.00.00 · 2026-12-30 · Accepted · File every path in a Johnny.Decimal folder tree
+
+Supersedes "Declare the hierarchy in Nickel" (2026-12-13) where it keeps the
+repository flat, and the sentence "Code paths stay flat" in "Address every
+repository path" (2026-12-13). The rest of both decisions stands.
+
+Decision Every file lives in its ID's folder, named as Johnny.Decimal names
+folders: `10-19 Area/11 Category/11.11 Name/`, with titles taken from the
+JDex. The JDex is `00-09 Foundation/00 Standard zeros/00.00 JDex/`, and its
+`+ <ID>` folders keep the decisions. `paths` still maps each ID to what it
+owns. A path with a folder must sit inside its ID's folder. A few files stay
+at the root because their tools only look for them there: `flake.nix` and
+`flake.lock` (Nix), `README.md` and `.github` (GitHub), `AGENTS.md` and
+`CLAUDE.md` (agent clients) and `.beads` (Beads). The address check enforces
+both. The flake keeps the import names `x00/schema.ncl`, `x00/lib.ncl`,
+`x00/custom.ncl` and `x00/system.ncl`, and the template selectors.
+
+Rationale A system is a Johnny.Decimal system when its files can be found by
+walking area, category and ID. Flat paths with a map beside them were JD in
+name only. The map stays so the check can prove every file has an owner.
+
+Consequences Moving an ID to another category now renames its folder, and
+`paths` changes with it. Folder names hold spaces, so the flake copies a
+folder under a plain store name, and scripts quote paths. In-repository
+imports use the `x00/` names instead of sibling paths. The leak scanner
+built by the flake finds this revision's X00 files through
+`NICKEL_IMPORT_PATH`. Private checkouts that hard-code `00.00/system.ncl`,
+such as a pre-push hook, must move to the new JDex path.
+
+Related work `x00-6v1`
