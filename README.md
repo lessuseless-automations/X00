@@ -9,23 +9,20 @@ Agents, trackers and memory services are optional.
 
 ## Files
 
-- `00.00/system.ncl`: the JDex: X00’s own public inventory and the paths each ID owns
-- `00.00/+ <ID>/DECISIONS.md`: decisions about one ID, as extended children of the JDex
-- `lib.ncl`: derives the JD index and provides a structured entry view
-- `custom.ncl`: validates custom patterns and composes mixed systems
-- `schema.ncl`: contracts for a system, its IDs and its work packages
-- `example.ncl`: a made-up system to copy
-- `readme.ncl`: the source of this file
-- `ci.ncl`: the source of the CI workflow
-- `systems.ncl`: the platforms the flake and CI cover
+- `00-09 Foundation/00 Standard zeros/00.00 JDex/system.ncl`: the JDex: X00’s own public inventory and the paths each ID owns
+- `00-09 Foundation/00 Standard zeros/00.00 JDex/+ <ID>/DECISIONS.md`: decisions about one ID, as extended children of the JDex
+- `00-09 Foundation/01 Specs and schemas/01.11 schema/`: contracts for a system, its IDs and its work packages, and `REFERENCE.md`, every field, generated from `schema.ncl`
+- `00-09 Foundation/01 Specs and schemas/01.12 lib/`: `lib.ncl` derives the JD index and a structured entry view; `custom.ncl` validates custom patterns and composes mixed systems
+- `00-09 Foundation/01 Specs and schemas/01.13 example/`: a made-up system to copy
+- `00-09 Foundation/02 Documentation/02.11 readme/`: the source of this file
+- `00-09 Foundation/03 Spec templates/03.11 jd-system/`: the default standalone template
+- `00-09 Foundation/03 Spec templates/03.12 jd-meta-system/`: a primary JD system with a second JD member
+- `00-09 Foundation/03 Spec templates/03.13 xd-system/`: a custom hexadecimal inventory
+- `00-09 Foundation/03 Spec templates/03.14 xd-meta-system/`: a JD system with a custom member
+- `20-29 Tools/21 Johnny.Decimal tools/21.13 leak-scan/`: the pre-push leak scanner
+- `40-49 Infrastructure/41 Build and CI/41.12 checks/`: shell checks run by the flake, including the address check, the source of the CI workflow and the platforms it covers
+- `50-59 Agents/51 Agent platforms/51.12 tracking adapter/`: the optional tracking adapter
 - `flake.nix`: runs all of the above with Nix
-- `templates/system/`: the default standalone template
-- `templates/meta-system/`: a primary JD system with a second JD member
-- `templates/xd-system/`: a custom hexadecimal inventory
-- `templates/xd-meta-system/`: a JD system with a custom member
-- `REFERENCE.md`: every field, generated from `schema.ncl`
-- `leak-scan/`: the pre-push leak scanner
-- `tests/`: shell checks run by the flake, including the address check
 
 ## Choose a template
 
@@ -141,7 +138,8 @@ exec /path/to/leak-scan pre-push /path/to/private/system.ncl \
 
 `leak-scan range PRIVATE PUBLIC [TERMS] -- --all` scans existing history.
 `x00/` imports resolve to the public file's directory, then its parent,
-then to `NICKEL_IMPORT_PATH`. Hooks are local and `git push --no-verify` skips them,
+then to `NICKEL_IMPORT_PATH`. The scanner built here also finds this
+revision's X00 files. Hooks are local and `git push --no-verify` skips them,
 so also protect the default branch on the host.
 
 ## With Nix

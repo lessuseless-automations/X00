@@ -15,20 +15,41 @@
       xd,
     }:
     let
+      # Every file lives in its Johnny.Decimal folder: area/category/ID.
+      dir = {
+        jdex = "00-09 Foundation/00 Standard zeros/00.00 JDex";
+        schema = "00-09 Foundation/01 Specs and schemas/01.11 schema";
+        lib = "00-09 Foundation/01 Specs and schemas/01.12 lib";
+        example = "00-09 Foundation/01 Specs and schemas/01.13 example";
+        readme = "00-09 Foundation/02 Documentation/02.11 readme";
+        jd-system = "00-09 Foundation/03 Spec templates/03.11 jd-system";
+        jd-meta-system = "00-09 Foundation/03 Spec templates/03.12 jd-meta-system";
+        xd-system = "00-09 Foundation/03 Spec templates/03.13 xd-system";
+        xd-meta-system = "00-09 Foundation/03 Spec templates/03.14 xd-meta-system";
+        leak-scan = "20-29 Tools/21 Johnny.Decimal tools/21.13 leak-scan";
+        checks = "40-49 Infrastructure/41 Build and CI/41.12 checks";
+        tracking = "50-59 Agents/51 Agent platforms/51.12 tracking adapter";
+      };
+      # A folder as a path. Store names cannot hold spaces, so name the copy.
+      folder = name: builtins.path {
+        path = ./. + "/${dir.${name}}";
+        inherit name;
+      };
+
       # systems.json is generated from systems.ncl
-      systems = builtins.attrNames (builtins.fromJSON (builtins.readFile ./systems.json));
+      systems = builtins.attrNames (builtins.fromJSON (builtins.readFile (./. + "/${dir.checks}/systems.json")));
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 
       importPath =
         withXD: pkgs:
         pkgs.linkFarm "x00-import-path" (
           {
-            "x00/schema.ncl" = ./schema.ncl;
-            "x00/lib.ncl" = ./lib.ncl;
-            "x00/system.ncl" = ./00.00/system.ncl;
+            "x00/schema.ncl" = "${self}/${dir.schema}/schema.ncl";
+            "x00/lib.ncl" = "${self}/${dir.lib}/lib.ncl";
+            "x00/system.ncl" = "${self}/${dir.jdex}/system.ncl";
           }
           // nixpkgs.lib.optionalAttrs withXD {
-            "x00/custom.ncl" = ./custom.ncl;
+            "x00/custom.ncl" = "${self}/${dir.lib}/custom.ncl";
             "xd" = "${xd}/nickel";
           }
         );
@@ -42,7 +63,7 @@
             NICKEL_IMPORT_PATH = importPath withXD pkgs;
           }
           ''
-            nickel export ${src}/${file} > $out
+            nickel export "${src}/${file}" > $out
           '';
 
       # A shell where `nickel export system.ncl` finds the schema
@@ -59,12 +80,17 @@
         pkgs.rustPlatform.buildRustPackage {
           pname = "leak-scan";
           version = "0.1.0";
-          src = ./leak-scan;
+          src = folder "leak-scan";
           cargoLock = {
-            lockFile = ./leak-scan/Cargo.lock;
+            lockFile = (folder "leak-scan") + "/Cargo.lock";
             outputHashes."nickel-embed-0.1.0" = "sha256-wlxWKd9u7E1s43FS1v28vJVJexuFOzp5xUrK+g6HmZY=";
           };
           nativeCheckInputs = [ pkgs.git ];
+          # Resolve x00/ imports to this revision's files, wherever they sit.
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postInstall = ''
+            wrapProgram $out/bin/leak-scan --suffix NICKEL_IMPORT_PATH : ${importPath true pkgs}
+          '';
           meta.mainProgram = "leak-scan";
         };
 
@@ -80,7 +106,7 @@
             NICKEL_IMPORT_PATH = importPath false pkgs;
           }
           ''
-            cp -r ${self}/templates/meta-system t && chmod -R u+w t && cd t
+            cp -r ${folder "jd-meta-system"} t && chmod -R u+w t && cd t
             export HOME=$TMPDIR GIT_AUTHOR_NAME=T GIT_AUTHOR_EMAIL=t@example.invalid
             export GIT_COMMITTER_NAME=T GIT_COMMITTER_EMAIL=t@example.invalid
             scan() { leak-scan range system.ncl research.ncl -- HEAD~1..HEAD; }
@@ -100,32 +126,38 @@
 
       generatedFiles = [
         "README.md"
-        "REFERENCE.md"
-        "systems.json"
+        "${dir.schema}/REFERENCE.md"
+        "${dir.checks}/systems.json"
         ".github/workflows/ci.yml"
-        "templates/system/system.ncl"
-        "templates/meta-system/system.ncl"
+        "${dir.jd-system}/system.ncl"
+        "${dir.jd-meta-system}/system.ncl"
       ];
 
       generated =
         pkgs:
-        pkgs.runCommand "generated" { nativeBuildInputs = [ pkgs.nickel ]; } ''
-          mkdir -p $out/.github/workflows $out/templates/{system,meta-system}
-          cd ${self}
-          nickel export readme.ncl --format text > $out/README.md
-          nickel doc schema.ncl --stdout > $out/REFERENCE.md
-          nickel export systems.ncl > $out/systems.json
-          echo '# Generated from ci.ncl. Do not edit.' > $out/.github/workflows/ci.yml
-          nickel export ci.ncl --format yaml >> $out/.github/workflows/ci.yml
-          echo '# Your system. Replace the made-up values with yours.' > $out/templates/system/system.ncl
-          sed -e '/^#/d' -e 's|import "lib.ncl"|import "x00/lib.ncl"|' example.ncl >> $out/templates/system/system.ncl
-          cp $out/templates/system/system.ncl $out/templates/meta-system/system.ncl
-        '';
+        pkgs.runCommand "generated"
+          {
+            nativeBuildInputs = [ pkgs.nickel ];
+            NICKEL_IMPORT_PATH = importPath false pkgs;
+          }
+          ''
+            mkdir -p $out/.github/workflows "$out/${dir.schema}" "$out/${dir.checks}" \
+              "$out/${dir.jd-system}" "$out/${dir.jd-meta-system}"
+            cd ${self}
+            nickel export "${dir.readme}/readme.ncl" --format text > $out/README.md
+            nickel doc "${dir.schema}/schema.ncl" --stdout > "$out/${dir.schema}/REFERENCE.md"
+            nickel export "${dir.checks}/systems.ncl" > "$out/${dir.checks}/systems.json"
+            echo '# Generated from ci.ncl. Do not edit.' > $out/.github/workflows/ci.yml
+            nickel export "${dir.checks}/ci.ncl" --format yaml >> $out/.github/workflows/ci.yml
+            echo '# Your system. Replace the made-up values with yours.' > "$out/${dir.jd-system}/system.ncl"
+            sed -e '/^#/d' -e 's|import "lib.ncl"|import "x00/lib.ncl"|' "${dir.example}/example.ncl" >> "$out/${dir.jd-system}/system.ncl"
+            cp "$out/${dir.jd-system}/system.ncl" "$out/${dir.jd-meta-system}/system.ncl"
+          '';
     in
     {
       # For your own instance: x00.lib.export pkgs ./. "system.ncl"
       lib = {
-        tracking = import ./tracking.nix;
+        tracking = import (./. + "/${dir.tracking}/tracking.nix");
         inherit
           export
           shell
@@ -140,26 +172,26 @@
         jd-system = self.templates.system;
         jd-meta-system = self.templates.meta-system;
         xd-system = {
-          path = ./templates/xd-system;
+          path = folder "xd-system";
           description = "One system using a custom xD address pattern";
         };
         xd-meta-system = {
-          path = ./templates/xd-meta-system;
+          path = folder "xd-meta-system";
           description = "Compose JD and custom xD systems";
         };
         system = {
-          path = ./templates/system;
+          path = folder "jd-system";
           description = "One Johnny.Decimal system";
         };
         meta-system = {
-          path = ./templates/meta-system;
+          path = folder "jd-meta-system";
           description = "Compose systems with distinct codes";
         };
       };
 
       packages = forAll (pkgs: {
-        default = export pkgs self "00.00/system.ncl";
-        example = export pkgs self "example.ncl";
+        default = export pkgs self "${dir.jdex}/system.ncl";
+        example = export pkgs self "${dir.example}/example.ncl";
         generated = generated pkgs;
         leak-scan = leakScan pkgs;
       });
@@ -170,7 +202,7 @@
           meta.description = "Rewrite the generated files from their Nickel sources";
           program = "${pkgs.writeShellScript "generate" (
             nixpkgs.lib.concatMapStrings (f: ''
-              install -D -m644 ${generated pkgs}/${f} ./${f}
+              install -D -m644 "${generated pkgs}/${f}" "./${f}"
             '') generatedFiles
           )}";
         };
@@ -178,12 +210,12 @@
 
       checks = forAll (pkgs: {
         trackingDisabled = assert self.lib.tracking { enabled = false; } == {}; pkgs.runCommand "tracking-disabled" {} "touch $out";
-        system = export pkgs self "00.00/system.ncl";
-        example = export pkgs self "example.ncl";
-        instance = export pkgs "${self}/templates/system" "system.ncl";
-        composition = export pkgs "${self}/templates/meta-system" "meta-system.ncl";
-        custom = xdExport pkgs "${self}/templates/xd-system" "system.ncl";
-        mixed = xdExport pkgs "${self}/templates/xd-meta-system" "meta-system.ncl";
+        system = export pkgs self "${dir.jdex}/system.ncl";
+        example = export pkgs self "${dir.example}/example.ncl";
+        instance = export pkgs "${self}/${dir.jd-system}" "system.ncl";
+        composition = export pkgs "${self}/${dir.jd-meta-system}" "meta-system.ncl";
+        custom = xdExport pkgs "${self}/${dir.xd-system}" "system.ncl";
+        mixed = xdExport pkgs "${self}/${dir.xd-meta-system}" "meta-system.ncl";
         leak-scan = leakScan pkgs;
         leak-scan-template = leakScanTemplate pkgs;
         addresses =
@@ -197,10 +229,14 @@
             }
             ''
               cd ${self}
-              bash tests/addresses.sh
+              bash "${dir.checks}/addresses.sh"
               # The check must refuse a file that no ID claims
               cp -r ${self} "$TMPDIR/t" && chmod -R u+w "$TMPDIR/t" && touch "$TMPDIR/t/stray"
-              (cd "$TMPDIR/t" && bash tests/addresses.sh 2>&1 || true) | grep -qx "addresses: no ID claims: stray"
+              (cd "$TMPDIR/t" && bash "${dir.checks}/addresses.sh" 2>&1 || true) | grep -qx "addresses: no ID claims: stray"
+              # and a path claimed outside its ID's folder
+              rm "$TMPDIR/t/stray"
+              sed -i 's|01.13 example"\]|01.12 lib/custom.ncl"]|' "$TMPDIR/t/${dir.jdex}/system.ncl"
+              (cd "$TMPDIR/t" && bash "${dir.checks}/addresses.sh" 2>&1 || true) | grep -q "claims a path outside its folder"
               touch "$out"
             '';
         contracts =
@@ -211,12 +247,12 @@
             }
             ''
               cd ${self}
-              bash tests/contracts.sh
+              bash "${dir.checks}/contracts.sh"
               touch "$out"
             '';
         generated = pkgs.runCommand "generated-is-current" { } (
           nixpkgs.lib.concatMapStrings (f: ''
-            diff -u ${self}/${f} ${generated pkgs}/${f}
+            diff -u "${self}/${f}" "${generated pkgs}/${f}"
           '') generatedFiles
           + "touch $out\n"
         );

@@ -1,6 +1,6 @@
 # A made-up system. Copy this file to start your own.
 #   nickel export example.ncl
-let lib = import "lib.ncl" in
+let lib = import "x00/lib.ncl" in
 lib.system {
   sys = "D01",
   title = "Demo",

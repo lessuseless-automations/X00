@@ -6,10 +6,10 @@ let schema = import "x00/schema.ncl" in
 let lib = import "x00/lib.ncl" in
 let xd = import "xd/main.ncl" in
 let custom = import "x00/custom.ncl" in
-let primary = import "templates/system/system.ncl" in
-let member = import "templates/meta-system/research.ncl" in
-let storage = import "templates/xd-meta-system/storage.ncl" in
-let shelf = import "templates/xd-system/system.ncl" in
+let primary = import "00-09 Foundation/03 Spec templates/03.11 jd-system/system.ncl" in
+let member = import "00-09 Foundation/03 Spec templates/03.12 jd-meta-system/research.ncl" in
+let storage = import "00-09 Foundation/03 Spec templates/03.14 xd-meta-system/storage.ncl" in
+let shelf = import "00-09 Foundation/03 Spec templates/03.13 xd-system/system.ncl" in
 let base = { sys = "D01", title = "Demo", ids = { "11.11" = "Notes" } } in
 let wp = { number = "W0001", id = "11.11", title = "Notes" } in
 let uses = fun refs => (base & { work_packages = [wp & { uses = refs }] }) | schema.Declaration in
@@ -38,9 +38,9 @@ accept 'base | schema.Declaration'
 accept '[{meta=primary, systems=[member]} | schema.MetaSystem, {meta=primary, systems=[]} | schema.MetaSystem]'
 accept 'primary | schema.ClosedReferences'
 accept 'shelf | schema.ClosedReferences'
-accept '(import "templates/meta-system/meta-system.ncl") | (schema.PublicMembers ["D01","R01"])'
-accept '(import "templates/xd-meta-system/meta-system.ncl") | (schema.PublicMembers ["R01","S01"])'
-accept '(import "00.00/system.ncl") | schema.ClosedReferences'
+accept '(import "00-09 Foundation/03 Spec templates/03.12 jd-meta-system/meta-system.ncl") | (schema.PublicMembers ["D01","R01"])'
+accept '(import "00-09 Foundation/03 Spec templates/03.14 xd-meta-system/meta-system.ncl") | (schema.PublicMembers ["R01","S01"])'
+accept '(import "00-09 Foundation/00 Standard zeros/00.00 JDex/system.ncl") | schema.ClosedReferences'
 accept 'uses ["11.11", "D01.11.11"]'
 accept '{meta = uses ["R01.11.11"], systems = [member]} | schema.MetaSystem | (schema.PublicMembers ["D01","R01"])'
 accept 'std.test.assert_all [schema.externalTargets (uses [target]) == [target]]'

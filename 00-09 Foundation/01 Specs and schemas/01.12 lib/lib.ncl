@@ -1,4 +1,4 @@
-let schema = import "schema.ncl" in
+let schema = import "x00/schema.ncl" in
 {
   # A structured view for consumers. The JSON index remains a map of titles.
   entries = fun system =>

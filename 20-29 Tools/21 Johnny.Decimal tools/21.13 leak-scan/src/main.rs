@@ -25,8 +25,8 @@ struct Inventory {
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
 /// Evaluates a system file. `x00/` imports resolve to the public file's
-/// directory, then its parent (for a JDex in `00.00/`), then to
-/// `NICKEL_IMPORT_PATH`, as in X00's shells and exports.
+/// directory, then its parent, then to `NICKEL_IMPORT_PATH`, as in X00's
+/// shells and exports. The flake's build adds its own X00 files to that path.
 fn load(file: &Path, public_dir: &Path) -> Result<Inventory> {
     let public_dir = public_dir.canonicalize()?;
     let mut links = Vec::new();
