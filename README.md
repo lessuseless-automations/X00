@@ -20,6 +20,7 @@ Agents, trackers and memory services are optional.
 - `00-09 Foundation/03 Spec templates/03.13 xd-system/`: a custom hexadecimal inventory
 - `00-09 Foundation/03 Spec templates/03.14 xd-meta-system/`: a JD system with a custom member
 - `20-29 Tools/21 Johnny.Decimal tools/21.13 leak-scan/`: the pre-push leak scanner
+- `20-29 Tools/21 Johnny.Decimal tools/21.14 meta-api/`: the read-only meta-api
 - `40-49 Infrastructure/41 Build and CI/41.12 checks/`: shell checks run by the flake, including the address check, the source of the CI workflow and the platforms it covers
 - `50-59 Agents/51 Agent platforms/51.12 tracking adapter/`: the optional tracking adapter
 - `flake.nix`: runs all of the above with Nix
@@ -152,6 +153,7 @@ so also protect the default branch on the host.
 - `nix build`: exports X00 as JSON
 - `nix build .#example`: exports the fictional system as JSON
 - `nix build .#leak-scan`: builds the pre-push leak scanner
+- `nix run .#meta-api -- lookup X00.11.11`: answers from X00's own JDex
 
 `README.md`, `REFERENCE.md`, `systems.json`, the two JD template `system.ncl` files and
 `.github/workflows/ci.yml` are generated. Edit their `.ncl` sources instead.
@@ -160,6 +162,20 @@ From your own flake, `x00.lib.export pkgs ./. "system.ncl"` checks and exports
 your JD system. Use `x00.lib.shell pkgs` for its shell. The custom equivalents
 are `x00.lib.xdExport` and `x00.lib.xdShell`. In this repository, run
 `nix develop .#custom` for xD imports.
+
+## Read-only meta-api
+
+`x00.lib.api pkgs ./. "meta-system.ncl"` builds `meta-api` for a JD system or
+composition. It reads the checked export and never writes.
+
+- `meta-api lookup ADDRESS`: one entry as JSON, with its name, area, category,
+  folder, owned paths and work packages. ADDRESS is `SYS.AC.ID`, `AC.ID` in the
+  primary system, `SYS.W0011`, a category `SYS.11`, an area `SYS.10-19` or `SYS`.
+- `meta-api list`: every address and its name, one per line
+- `meta-api systems`: a summary of each system
+- `meta-api export`: the whole composition as JSON
+
+An unknown address exits with an error.
 
 ## Optional Gebed tracking
 

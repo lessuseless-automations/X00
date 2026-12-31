@@ -27,6 +27,7 @@
         xd-system = "00-09 Foundation/03 Spec templates/03.13 xd-system";
         xd-meta-system = "00-09 Foundation/03 Spec templates/03.14 xd-meta-system";
         leak-scan = "20-29 Tools/21 Johnny.Decimal tools/21.13 leak-scan";
+        meta-api = "20-29 Tools/21 Johnny.Decimal tools/21.14 meta-api";
         checks = "40-49 Infrastructure/41 Build and CI/41.12 checks";
         tracking = "50-59 Agents/51 Agent platforms/51.12 tracking adapter";
       };
@@ -120,6 +121,26 @@
           '';
 
       export = exportWith false;
+
+      # A read-only command over a JD system's or composition's checked export
+      metaApi =
+        pkgs: src: file:
+        pkgs.writeShellApplication {
+          name = "meta-api";
+          runtimeInputs = [ pkgs.jq ];
+          text = ''
+            json=${export pkgs src file}
+            prog="${folder "meta-api"}/meta-api.jq"
+            usage() { echo "usage: meta-api export | systems | list | lookup ADDRESS" >&2; exit 2; }
+            case "''${1:-}" in
+              export) jq . "$json" ;;
+              systems) jq --arg cmd systems --arg arg "" -f "$prog" "$json" ;;
+              list) jq -r --arg cmd list --arg arg "" -f "$prog" "$json" ;;
+              lookup) [ "$#" -eq 2 ] || usage; jq --arg cmd lookup --arg arg "$2" -f "$prog" "$json" ;;
+              *) usage ;;
+            esac
+          '';
+        };
       shell = shellWith false;
       xdExport = exportWith true;
       xdShell = shellWith true;
@@ -158,6 +179,7 @@
       # For your own instance: x00.lib.export pkgs ./. "system.ncl"
       lib = {
         tracking = import (./. + "/${dir.tracking}/tracking.nix");
+        api = metaApi;
         inherit
           export
           shell
@@ -194,9 +216,15 @@
         example = export pkgs self "${dir.example}/example.ncl";
         generated = generated pkgs;
         leak-scan = leakScan pkgs;
+        meta-api = metaApi pkgs self "${dir.jdex}/system.ncl";
       });
 
       apps = forAll (pkgs: {
+        meta-api = {
+          type = "app";
+          meta.description = "Look up X00's own addresses, read-only";
+          program = "${metaApi pkgs self "${dir.jdex}/system.ncl"}/bin/meta-api";
+        };
         generate = {
           type = "app";
           meta.description = "Rewrite the generated files from their Nickel sources";
@@ -218,6 +246,18 @@
         mixed = xdExport pkgs "${self}/${dir.xd-meta-system}" "meta-system.ncl";
         leak-scan = leakScan pkgs;
         leak-scan-template = leakScanTemplate pkgs;
+        api =
+          pkgs.runCommand "meta-api"
+            {
+              nativeBuildInputs = [
+                (metaApi pkgs "${self}/${dir.jd-meta-system}" "meta-system.ncl")
+                pkgs.jq
+              ];
+            }
+            ''
+              bash "${self}/${dir.checks}/api.sh"
+              touch "$out"
+            '';
         addresses =
           pkgs.runCommand "addresses"
             {
