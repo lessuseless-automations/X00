@@ -126,4 +126,43 @@ lib.system {
     "41.12" = ["40-49 Infrastructure/41 Build and CI/41.12 checks", ".github"],
     "51.12" = ["50-59 Agents/51 Agent platforms/51.12 tracking adapter"],
   },
+  # Work packages for the public tools built in this repository. Each one is
+  # the project where that tool's work happens.
+  work_packages = [
+    {
+      number = "W0001",
+      id = "04.11",
+      title = "rust-nickel + nickel-embed",
+      runtime = [{ name = "claude.ai", title = "X00.W0001~04.11 rust-nickel + nickel-embed" }],
+      uses = ["04.11"],
+    },
+    {
+      number = "W0002",
+      id = "04.15",
+      title = "ncl-binder-er",
+      runtime = [{ name = "claude.ai", title = "X00.W0002~04.15 ncl-binder-er" }],
+      uses = ["04.15"],
+    },
+    {
+      number = "W0003",
+      id = "11.11",
+      title = "xD",
+      runtime = [{ name = "claude.ai", title = "X00.W0003~11.11 xD" }],
+      uses = ["11.11"],
+    },
+    {
+      number = "W0004",
+      id = "11.12",
+      title = "jd-nnn",
+      runtime = [{ name = "claude.ai", title = "X00.W0004~11.12 jd-nnn" }],
+      uses = ["11.12"],
+    },
+    {
+      number = "W0005",
+      id = "51.11",
+      title = "xdg-agents",
+      runtime = [{ name = "claude.ai", title = "X00.W0005~51.11 xdg-agents" }],
+      uses = ["51.11"],
+    },
+  ],
 }
