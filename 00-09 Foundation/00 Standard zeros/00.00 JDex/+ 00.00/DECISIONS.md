@@ -116,3 +116,19 @@ built by the flake finds this revision's X00 files through
 such as a pre-push hook, must move to the new JDex path.
 
 Related work `x00-6v1`
+
+## X00.00.00 · 2027-01-01 · Proposed · Give each public tool a work package
+
+Decision Every piece of work has one home system, and a meta-system only
+indexes work that lives elsewhere. A tool whose code is built and shipped in
+a public repository that anyone could use has its home here. So the five
+tools whose work happens in their own projects get X00 work packages,
+W0001 to W0005, each linked to the tool's ID, with the project title
+`X00.W####~AC.ID Title` as its claude.ai runtime.
+
+Rationale One piece of work keeps one number, in the system that owns it.
+Installations that use these tools refer to the X00 work package instead of
+numbering the same work again.
+
+Consequences Work packages count from W0001 within X00. Each installation
+keeps its own numbering. Project renames are made by hand after review.
